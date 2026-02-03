@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Data Discovery Bot</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-database"></i>
+                    <span>Data Discovery Bot</span>
+                </div>
+                <nav class="nav-menu">
+                    <a href="#" class="nav-link active" data-view="search">
+                        <i class="fas fa-search"></i> Search
+                    </a>
+                    <a href="#" class="nav-link" data-view="catalog">
+                        <i class="fas fa-book"></i> Catalog
+                    </a>
+                    <a href="#" class="nav-link" data-view="stats">
+                        <i class="fas fa-chart-bar"></i> Analytics
+                    </a>
+                </nav>
+                <div class="user-info">
+                    <select id="userSelect" class="user-select">
+                        <option value="">All Access</option>
+                        <option value="analyst_finance">Finance Analyst</option>
+                        <option value="analyst_supply">Supply Chain Analyst</option>
+                        <option value="viewer_marketing">Marketing Viewer</option>
+                        <option value="admin_user">Admin</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Search View -->
+            <section id="searchView" class="view active">
+                <div class="search-section">
+                    <h1 class="search-title">What data are you looking for?</h1>
+                    <p class="search-subtitle">Ask in natural language and I'll find the right Snowflake tables for you</p>
+                    
+                    <div class="search-box">
+                        <div class="search-input-wrapper">
+                            <i class="fas fa-magic search-icon"></i>
+                            <input 
+                                type="text" 
+                                id="searchInput" 
+                                class="search-input" 
+                                placeholder="e.g., What was the supply chain lead time for ABC headphones in Q3?"
+                                autocomplete="off"
+                            >
+                            <button id="searchBtn" class="search-btn">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                        <div class="example-queries">
+                            <span class="example-label">Try:</span>
+                            <button class="example-query" data-query="Show me inventory levels for wireless products">Inventory levels</button>
+                            <button class="example-query" data-query="What was the revenue for headphones last quarter?">Revenue data</button>
+                            <button class="example-query" data-query="Find customer data for premium segment">Customer segments</button>
+                            <button class="example-query" data-query="Supply chain lead time for headphones">Lead times</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div id="resultsSection" class="results-section hidden">
+                    <div class="results-header">
+                        <h2>Discovery Results</h2>
+                        <span id="executionTime" class="execution-time"></span>
+                    </div>
+                    
+                    <div id="confidenceBadge" class="confidence-badge"></div>
+                    
+                    <div id="suggestedApproach" class="suggested-approach"></div>
+                    
+                    <div id="resultsContainer" class="results-container"></div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="loading-state hidden">
+                    <div class="loader"></div>
+                    <p>Analyzing your query...</p>
+                </div>
+            </section>
+
+            <!-- Catalog View -->
+            <section id="catalogView" class="view">
+                <div class="catalog-header">
+                    <h1>Data Catalog</h1>
+                    <div class="catalog-actions">
+                        <button id="enrichBtn" class="btn btn-primary">
+                            <i class="fas fa-magic"></i> Run Enrichment
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="catalog-filters">
+                    <select id="domainFilter" class="filter-select">
+                        <option value="">All Domains</option>
+                    </select>
+                    <select id="priorityFilter" class="filter-select">
+                        <option value="">All Priorities</option>
+                        <option value="high">High Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="low">Low Priority</option>
+                    </select>
+                    <input type="text" id="tableSearch" class="filter-input" placeholder="Search tables...">
+                </div>
+                
+                <div id="catalogContainer" class="catalog-container"></div>
+            </section>
+
+            <!-- Stats View -->
+            <section id="statsView" class="view">
+                <h1>Analytics Dashboard</h1>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-table"></i></div>
+                        <div class="stat-value" id="totalTables">-</div>
+                        <div class="stat-label">Total Tables</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-columns"></i></div>
+                        <div class="stat-value" id="totalColumns">-</div>
+                        <div class="stat-label">Total Columns</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-star"></i></div>
+                        <div class="stat-value" id="highPriorityCount">-</div>
+                        <div class="stat-label">High Priority Tables</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-thumbs-up"></i></div>
+                        <div class="stat-value" id="satisfactionRate">-</div>
+                        <div class="stat-label">Satisfaction Rate</div>
+                    </div>
+                </div>
+                
+                <div class="stats-sections">
+                    <div class="stats-section">
+                        <h3>Top Queried Tables</h3>
+                        <div id="topTablesChart" class="chart-container"></div>
+                    </div>
+                    <div class="stats-section">
+                        <h3>Tables by Domain</h3>
+                        <div id="domainChart" class="chart-container"></div>
+                    </div>
+                </div>
+                
+                <div class="feedback-section">
+                    <h3>Recent Feedback</h3>
+                    <div id="feedbackList" class="feedback-list"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Table Detail Modal -->
+        <div id="tableModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modalTitle">Table Details</h2>
+                    <button class="modal-close" id="closeModal">&times;</button>
+                </div>
+                <div id="modalBody" class="modal-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
